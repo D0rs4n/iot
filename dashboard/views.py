@@ -40,7 +40,7 @@ def own_device(request, device_id):
 
 
 def example_context(request, device, api_key=None):
-    """Values for the ready-to-run curl / mosquitto_pub / Postman examples."""
+    """Values for the ready-to-run curl and mosquitto_pub examples."""
     return {
         "example_api_key": api_key or "YOUR_API_KEY",
         "example_has_key": api_key is not None,

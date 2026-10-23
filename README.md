@@ -56,8 +56,8 @@ uv run --env-file .env python manage.py run_mqtt_listener
 
 1. Open <http://localhost:8000>, sign up (or log in), and select **Register device**.
 2. Give it a name (and optionally a location), then select **Register device**.
-3. The next page shows the device's **API key once**, with ready-to-run curl, mosquitto_pub and
-   Postman examples for that device. Copy the key now; only a hash of it is stored. If you lose it,
+3. The next page shows the device's **API key once**, with ready-to-run curl and mosquitto_pub
+   commands for that device. Copy the key now; only a hash of it is stored. If you lose it,
    use **Rotate key** on the device page.
 
 ![API key page](docs/screenshots/api-key.png)

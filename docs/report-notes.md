@@ -54,7 +54,7 @@ through a REST API and a web dashboard with a live chart.
   log, CSV export. One consistent JSON error format.
 - **Dashboard:** devices as equipment asset tags with LED status (online / offline / never seen),
   last protocol and latest values; a device page with a strip-chart recorder (1 h / 24 h / 7 d)
-  that updates every 5 seconds; ready-to-run curl, mosquitto_pub and Postman examples.
+  that updates every 5 seconds; ready-to-run curl and mosquitto_pub examples.
 - **Reliable MQTT:** QoS 1, persistent session with a fixed client ID, broker persistence on a
   Docker volume, automatic reconnect with backoff, graceful shutdown.
 - **Operations:** one-command Docker stack with health checks, demo data loader, device simulator,
@@ -926,7 +926,7 @@ badges, and device details.
 
 ![Device page](screenshots/device.png)
 
-**API key, shown once,** with ready-to-run curl, mosquitto_pub and Postman examples for that device.
+**API key, shown once,** with ready-to-run curl and mosquitto_pub commands for that device.
 
 ![API key page](screenshots/api-key.png)
 

@@ -795,19 +795,6 @@ select {
   overflow-wrap: anywhere;
 }
 
-.settings-list {
-  margin: 0;
-  padding: var(--space-3) var(--space-3) var(--space-3) 2rem;
-}
-
-.settings-list li + li {
-  margin-top: var(--space-1);
-}
-
-.settings-list code {
-  overflow-wrap: anywhere;
-}
-
 /* --- Empty states on a breadboard ---------------------------------------- */
 
 .empty {
@@ -961,21 +948,6 @@ select {
   padding: var(--space-2) var(--space-4);
   border-top: var(--line) solid var(--ink);
   font-size: var(--text-small);
-}
-
-/* --- Two-column layout on wide screens ----------------------------------- */
-
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
-@media (min-width: 60rem) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
 }
 
 /* --- Small screens ------------------------------------------------------- */

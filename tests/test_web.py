@@ -90,7 +90,8 @@ def test_register_device_shows_key_once(alice, user):
     assert f"/api/v1/devices/{device.pk}/telemetry/" in first
     assert f"iot/devices/{device.pk}/telemetry" in first
     assert key in first.split('id="example-curl"')[1]
-    assert "Postman" in first
+    assert "mosquitto_pub" in first
+    assert "Postman" not in first
 
     second = alice.get(response.url).content.decode()
     assert key not in second
