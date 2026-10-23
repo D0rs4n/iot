@@ -261,7 +261,7 @@ sequenceDiagram
     H->>H: device ID from topic, decode JSON, pop api_key
     H->>S: ingest(id, key, dict, "mqtt")
     S->>DB: same checks and storage as HTTP
-    H-->>L: accepted or rejected + reason (logged; rejects are dropped)
+    H-->>L: accepted, or rejected with a reason (logged, then dropped)
     L-->>B: PUBACK after handling (at-least-once)
 ```
 
