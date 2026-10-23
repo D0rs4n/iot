@@ -1,0 +1,5 @@
+{# Device status: an LED plus the word, so it never depends on colour alone. #}
+<span class="status" data-status>
+  <span class="led led--{{ device.status }}" aria-hidden="true" data-status-led></span>
+  <span data-status-label>{{ device.status_label }}</span>
+</span>

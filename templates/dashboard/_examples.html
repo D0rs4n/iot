@@ -1,0 +1,50 @@
+{% comment %}
+  Ready-to-run examples for one device. Expects the context from
+  dashboard.views.example_context(). When the real key is not available
+  (it is only shown once), YOUR_API_KEY is used as a placeholder.
+{% endcomment %}
+<div class="examples">
+  <div class="codeblock">
+    <div class="codeblock__head">
+      <span>Send a reading over HTTP with curl</span>
+      <button class="button button--small" type="button" data-copy="example-curl">Copy</button>
+    </div>
+<pre id="example-curl">curl -X POST "{{ base_url }}{{ telemetry_path }}" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: {{ example_api_key }}" \
+  -d '{"readings": {"temperature": 22.4, "humidity": 41}, "units": {"temperature": "°C", "humidity": "%"}}'</pre>
+  </div>
+
+  <div class="codeblock">
+    <div class="codeblock__head">
+      <span>Send a reading over MQTT with mosquitto_pub</span>
+      <button class="button button--small" type="button" data-copy="example-mqtt">Copy</button>
+    </div>
+<pre id="example-mqtt">mosquitto_pub -h {{ mqtt_host }} -p {{ mqtt_port }} -q 1 \
+  -u {{ mqtt_username }} -P '{{ mqtt_password }}' \
+  -t '{{ mqtt_topic }}' \
+  -m '{"api_key": "{{ example_api_key }}", "readings": {"temperature": 22.4, "humidity": 41}, "units": {"temperature": "°C", "humidity": "%"}}'</pre>
+  </div>
+  <p class="small">No mosquitto_pub on your machine? With the Docker stack running, prefix the command with <code>docker compose exec mosquitto</code> and use <code>-h localhost</code>.</p>
+
+  <div class="columns">
+    <div class="codeblock">
+      <div class="codeblock__head"><span>Postman: HTTP request</span></div>
+      <ol class="settings-list">
+        <li>Method <strong>POST</strong>, URL <code>{{ base_url }}{{ telemetry_path }}</code></li>
+        <li>Headers: <code>X-API-Key</code> = <code>{{ example_api_key }}</code></li>
+        <li>Body: <strong>raw</strong>, type <strong>JSON</strong>:<br><code>{"readings": {"temperature": 22.4}}</code></li>
+        <li>Send. A <strong>201 Created</strong> response means the reading was stored.</li>
+      </ol>
+    </div>
+    <div class="codeblock">
+      <div class="codeblock__head"><span>Postman: MQTT request</span></div>
+      <ol class="settings-list">
+        <li><strong>New</strong>, then <strong>MQTT</strong>. Server URL <code>mqtt://{{ mqtt_host }}:{{ mqtt_port }}</code></li>
+        <li>Authentication: username <code>{{ mqtt_username }}</code>, password <code>{{ mqtt_password }}</code></li>
+        <li>Connect, then publish to topic <code>{{ mqtt_topic }}</code> with QoS 1</li>
+        <li>Message (JSON):<br><code>{"api_key": "{{ example_api_key }}", "readings": {"temperature": 22.4}}</code></li>
+      </ol>
+    </div>
+  </div>
+</div>

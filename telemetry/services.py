@@ -220,7 +220,7 @@ def validate_payload(data, received_at):
 # --- Entry point ------------------------------------------------------------
 
 
-def ingest(device_id, api_key, payload, protocol):
+def ingest(device_id, api_key, payload, protocol, received_at=None):
     """Authenticate, validate, normalise and store one telemetry message.
 
     device_id: the device UUID from the URL or MQTT topic (any type; bad IDs
@@ -229,11 +229,13 @@ def ingest(device_id, api_key, payload, protocol):
     payload:   raw bytes, or a dict that is already decoded (the MQTT listener
                decodes first because the API key is inside the JSON).
     protocol:  Protocol.HTTP or Protocol.MQTT.
+    received_at: when the message arrived; defaults to now. Only seed_demo
+               passes it, to load history through this same code path.
 
     Returns an IngestResult. Raises InvalidCredentials, DeviceInactive,
     InvalidPayload or PayloadTooLarge; nothing is stored in that case.
     """
-    received_at = timezone.now()
+    received_at = received_at or timezone.now()
     device = authenticate_device(device_id, api_key)
     data = decode_payload(payload) if isinstance(payload, bytes | bytearray) else payload
     if not isinstance(data, dict):

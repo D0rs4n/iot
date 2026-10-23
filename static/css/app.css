@@ -1,0 +1,1023 @@
+/*
+ * IoT platform stylesheet: neo-brutalist bench equipment.
+ * Design rationale, palette and wireframes: docs/DESIGN.md.
+ * Plain CSS, no framework. All colours and sizes come from the tokens below.
+ */
+
+/* --- Font ---------------------------------------------------------------- */
+
+/* Archivo variable font (OFL licence, see static/fonts/OFL.txt). One file
+   gives every weight (100-900) and width (62-125%). */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/Archivo-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- Design tokens ------------------------------------------------------- */
+
+:root {
+  /* Palette: six named colours, nothing else. */
+  --ink: #000000;
+  --paper: #ffffff;
+  --board: #eceff3;
+  --wire-yellow: #ffd23f;
+  --wire-blue: #4d8dff;
+  --led-green: #2bd46f;
+
+  /* Lines and shadows: thick ink, zero blur. */
+  --line: 3px;
+  --line-thin: 2px;
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-press: 2px 2px 0 var(--ink);
+  --shadow-big: 6px 6px 0 var(--ink);
+
+  /* Type */
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-h3: 1.125rem;
+  --text-h2: 1.375rem;
+  --text-h1: 2rem;
+  --text-readout: 1.5rem;
+  --expanded: 125%;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --page-width: 72rem;
+  --press-time: 80ms;
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Components set their own display; the hidden attribute must still win. */
+[hidden] {
+  display: none !important;
+}
+
+/* The footer sits at the bottom of the window even on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  min-width: 320px;
+  background: var(--board);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-stretch: 100%;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  font-stretch: var(--expanded);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+  font-weight: 750;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+a:not(.button):hover {
+  background: var(--wire-yellow);
+}
+
+code,
+pre,
+kbd,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Thick, always-visible keyboard focus: ink outline with a gap. */
+:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* --- Page frame ---------------------------------------------------------- */
+
+.site-header {
+  background: var(--paper);
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.site-header__inner,
+.site-footer__inner,
+main {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-h3);
+  font-stretch: var(--expanded);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 2rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.site-nav form {
+  margin: 0;
+}
+
+main {
+  width: 100%;
+  flex: 1;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-7);
+}
+
+.site-footer {
+  border-top: var(--line) solid var(--ink);
+  background: var(--paper);
+}
+
+.site-footer__inner {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  font-size: var(--text-small);
+}
+
+.site-footer__inner p {
+  margin: 0;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.page-head h1 {
+  margin-bottom: var(--space-2);
+}
+
+.page-head p {
+  margin: 0;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+}
+
+.section {
+  margin-top: var(--space-7);
+}
+
+.section > h2 {
+  margin-bottom: var(--space-4);
+}
+
+.stack > * + * {
+  margin-top: var(--space-5);
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--press-time) ease-out, box-shadow var(--press-time) ease-out;
+}
+
+/* Pressing a button pushes it into its shadow. */
+.button:hover {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-press);
+}
+
+.button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.button--primary {
+  background: var(--wire-yellow);
+}
+
+.button--danger {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button--small {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.button-row form {
+  margin: 0;
+}
+
+.button-row .push-right {
+  margin-left: auto;
+}
+
+/* Logging out is a form button that looks like a link. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  background: var(--wire-yellow);
+}
+
+/* --- Forms --------------------------------------------------------------- */
+
+.card {
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.card__body {
+  padding: var(--space-5);
+}
+
+.form-card {
+  max-width: 34rem;
+}
+
+.form-card > div,
+.field {
+  margin-bottom: var(--space-4);
+}
+
+label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea,
+select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+select {
+  width: auto;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.6rem;
+}
+
+.helptext {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-small);
+}
+
+.helptext ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+}
+
+.errorlist {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-thin) solid var(--ink);
+  background: var(--wire-yellow);
+  font-size: var(--text-small);
+  font-weight: 600;
+  list-style: none;
+}
+
+.form-footer {
+  margin-top: var(--space-5);
+}
+
+/* --- Notices ------------------------------------------------------------- */
+
+.notices {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+.notice--warning,
+.notice--error {
+  background: var(--wire-yellow);
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- Status LED and wire badges ------------------------------------------ */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.led {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+  border: var(--line-thin) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper); /* empty socket: never seen */
+}
+
+.led--online {
+  background: var(--led-green);
+}
+
+.led--offline {
+  background: var(--ink); /* unlit */
+}
+
+.wire {
+  display: inline-block;
+  padding: 0.05rem 0.65rem;
+  border: var(--line-thin) solid var(--ink);
+  border-radius: 999px;
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.wire--http {
+  background: var(--wire-yellow);
+}
+
+.wire--mqtt {
+  background: var(--wire-blue);
+}
+
+/* --- Asset tags (device cards on the dashboard) -------------------------- */
+
+.tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.tag:focus-within {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tag__head,
+.tag__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+}
+
+.tag__head {
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.tag__foot {
+  margin-top: auto;
+  border-top: var(--line) solid var(--ink);
+  font-size: var(--text-small);
+}
+
+.tag__name {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.tag__name h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-h3);
+}
+
+/* The device name link covers the whole tag, so the tag is one big target. */
+.tag__name h2 a {
+  text-decoration: none;
+}
+
+.tag__name h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tag__name h2 a:hover {
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.tag__name h2 a:focus-visible {
+  outline: none; /* the whole tag shows the focus ring instead */
+}
+
+.tag__name p {
+  margin: 0;
+}
+
+.tag__id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.tag__id code {
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.barcode {
+  width: 5.5rem;
+  height: 1.75rem;
+  flex: none;
+  fill: var(--ink);
+}
+
+.tag__readings {
+  padding: var(--space-2) var(--space-4);
+}
+
+.tag__readings table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag__readings th,
+.tag__readings td {
+  padding: var(--space-1) 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+.tag__readings td {
+  text-align: right;
+  font-weight: 700;
+}
+
+.tag__readings tr + tr > * {
+  border-top: var(--line-thin) solid var(--ink);
+}
+
+.tag__empty {
+  margin: 0;
+  padding: var(--space-1) 0;
+  font-size: var(--text-small);
+}
+
+/* --- Datasheet tables ---------------------------------------------------- */
+
+.table-wrap {
+  overflow-x: auto;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.datasheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.datasheet caption {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--line) solid var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+
+.datasheet th,
+.datasheet td {
+  padding: 0.55rem var(--space-3);
+  border-bottom: var(--line-thin) solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+}
+
+.datasheet th + th,
+.datasheet td + td,
+.datasheet td + th,
+.datasheet th + td {
+  border-left: var(--line-thin) solid var(--ink);
+}
+
+.datasheet thead th {
+  border-bottom: var(--line) solid var(--ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.datasheet tbody th {
+  font-weight: 600;
+}
+
+.datasheet tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Numeric values are right-aligned so their digits line up. */
+.datasheet .value {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.datasheet .nowrap {
+  white-space: nowrap;
+}
+
+.datasheet .lines > span {
+  display: block;
+}
+
+/* A new reading briefly lights its row (only when motion is allowed). */
+.is-new > * {
+  animation: new-reading 1.2s ease-out;
+}
+
+@keyframes new-reading {
+  from {
+    background: var(--wire-yellow);
+  }
+  to {
+    background: var(--paper);
+  }
+}
+
+/* Key-value datasheet for device details. */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.details dt,
+.details dd {
+  margin: 0;
+  padding: 0.55rem var(--space-3);
+  border-bottom: var(--line-thin) solid var(--ink);
+}
+
+.details dt {
+  border-right: var(--line-thin) solid var(--ink);
+  font-weight: 600;
+}
+
+.details dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details dt:last-of-type,
+.details dd:last-of-type {
+  border-bottom: 0;
+}
+
+/* --- Code blocks and the one-time key ------------------------------------ */
+
+.codeblock {
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.codeblock__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-bottom: var(--line) solid var(--ink);
+  font-weight: 700;
+}
+
+.codeblock pre {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* minmax(0, 1fr): long command lines scroll inside their block instead of
+   widening the page. */
+.examples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.secret code {
+  flex: 1 1 22rem;
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.settings-list {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) 2rem;
+}
+
+.settings-list li + li {
+  margin-top: var(--space-1);
+}
+
+.settings-list code {
+  overflow-wrap: anywhere;
+}
+
+/* --- Empty states on a breadboard ---------------------------------------- */
+
+.empty {
+  padding: var(--space-5);
+  border: var(--line) solid var(--ink);
+  box-shadow: var(--shadow);
+  /* Breadboard: rows of small square holes (ink at low opacity). */
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='6' y='6' width='4' height='4' rx='1' fill='%23000' fill-opacity='.16'/%3E%3C/svg%3E");
+}
+
+.empty > * {
+  max-width: 44rem;
+}
+
+.empty > .examples {
+  max-width: none;
+}
+
+.empty ol {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.5rem;
+}
+
+.empty li + li {
+  margin-top: var(--space-2);
+}
+
+.empty li,
+.empty p {
+  background: var(--paper);
+}
+
+/* --- Strip-chart recorder (device page): the one loud element ------------ */
+
+.recorder {
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-big);
+}
+
+.recorder__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.recorder__controls label {
+  display: inline;
+  margin: 0 var(--space-2) 0 0;
+}
+
+.recorder__readout {
+  margin: 0;
+  font-size: var(--text-readout);
+  font-stretch: var(--expanded);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.segmented {
+  display: inline-flex;
+  border: var(--line) solid var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.segmented button {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-left: var(--line) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.segmented button:first-child {
+  border-left: 0;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--wire-yellow);
+  box-shadow: inset 3px 3px 0 var(--ink); /* pressed in */
+}
+
+.segmented button:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Chart paper with sprocket holes along both edges. */
+.recorder__paper {
+  position: relative;
+  padding: 1.5rem var(--space-3);
+}
+
+.recorder__paper::before,
+.recorder__paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Ccircle cx='12' cy='6' r='3.5' fill='%23fff' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.recorder__paper::before {
+  top: 0.4rem;
+}
+
+.recorder__paper::after {
+  bottom: 0.4rem;
+}
+
+.recorder__canvas {
+  position: relative;
+  height: clamp(16rem, 42vw, 24rem);
+  /* Fine ruling of the chart paper behind Chart.js's major grid lines. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M12 0V12M0 12H12' stroke='%232bd46f' stroke-opacity='.35' fill='none'/%3E%3C/svg%3E");
+}
+
+.recorder__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.recorder__empty p {
+  max-width: 28rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.recorder__status {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--line) solid var(--ink);
+  font-size: var(--text-small);
+}
+
+/* --- Two-column layout on wide screens ----------------------------------- */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* --- Small screens ------------------------------------------------------- */
+
+@media (max-width: 36rem) {
+  :root {
+    --text-h1: 1.625rem;
+    --text-h2: 1.25rem;
+  }
+
+  main {
+    padding-top: var(--space-5);
+  }
+
+  .card__body,
+  .empty {
+    padding: var(--space-4);
+  }
+
+  .button-row .push-right {
+    margin-left: 0;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+  }
+
+  .details dt {
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* --- Reduced motion: no transitions or animations at all ----------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

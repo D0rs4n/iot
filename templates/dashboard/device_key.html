@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}API key for {{ device.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard:device_detail' device.pk %}">Go to {{ device.name }}</a>
+<div class="page-head">
+  <div>
+    <h1>{% if api_key %}API key for {{ device.name }}{% else %}This key was already shown{% endif %}</h1>
+    {% if api_key %}
+      <p>Store it on the device now. This is the only time the full key is shown: the platform keeps only a hash of it.</p>
+    {% else %}
+      <p>For security the full key is shown only once and only its hash is stored. If you did not save it, rotate the key to get a new one.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if api_key %}
+  <div class="card">
+    <div class="card__body stack">
+      <div class="secret">
+        <code id="api-key">{{ api_key }}</code>
+        <button class="button button--primary" type="button" data-copy="api-key">Copy key</button>
+      </div>
+      <p class="small">Device ID <code>{{ device.pk }}</code>. Lost the key later? Rotate it from the device page; the old key stops working at once.</p>
+    </div>
+  </div>
+{% else %}
+  <div class="button-row">
+    <a class="button button--primary" href="{% url 'dashboard:device_rotate_key' device.pk %}">Rotate key</a>
+    <a class="button" href="{% url 'dashboard:device_detail' device.pk %}">Open device</a>
+  </div>
+{% endif %}
+
+<section class="section" aria-labelledby="examples-title">
+  <h2 id="examples-title">Send the first reading</h2>
+  <p>Each command below is ready to run{% if api_key %} with this device's ID and key filled in{% else %}; replace YOUR_API_KEY with the device's key{% endif %}. Then open the device page to see the data arrive.</p>
+  {% include "dashboard/_examples.html" %}
+</section>
+{% endblock %}

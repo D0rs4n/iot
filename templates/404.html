@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Page not found</h1>
+    <p>There is nothing at this address, or it belongs to another account. Check the link, or go back to your devices.</p>
+  </div>
+</div>
+<a class="button button--primary" href="{% url 'dashboard:home' %}">Show my devices</a>
+{% endblock %}

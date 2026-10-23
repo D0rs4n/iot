@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if device %}Edit {{ device.name }}{% else %}Register device{% endif %}{% endblock %}
+{% block content %}
+{% if device %}<a class="back-link" href="{% url 'dashboard:device_detail' device.pk %}">Back to {{ device.name }}</a>{% else %}<a class="back-link" href="{% url 'dashboard:home' %}">All devices</a>{% endif %}
+<div class="page-head">
+  <div>
+    <h1>{% if device %}Edit device{% else %}Register device{% endif %}</h1>
+    <p>{% if device %}Change how the device is labelled. Its ID and API key stay the same.{% else %}The next page shows the device's API key once, with commands to send its first reading.{% endif %}</p>
+  </div>
+</div>
+<div class="card form-card">
+  <div class="card__body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+          {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="form-footer button-row">
+        <button class="button button--primary" type="submit">{% if device %}Save changes{% else %}Register device{% endif %}</button>
+        <a href="{% if device %}{% url 'dashboard:device_detail' device.pk %}{% else %}{% url 'dashboard:home' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

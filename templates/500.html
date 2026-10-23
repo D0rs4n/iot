@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Server error{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Something went wrong</h1>
+    <p>The server could not finish this request. Try again in a moment; if it keeps happening, check the web container's logs with <code>docker compose logs web</code>.</p>
+  </div>
+</div>
+<a class="button button--primary" href="{% url 'dashboard:home' %}">Show my devices</a>
+{% endblock %}

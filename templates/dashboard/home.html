@@ -1,8 +1,72 @@
 {% extends "base.html" %}
+{% load dashboard_tags %}
 {% block title %}Devices{% endblock %}
 {% block content %}
-<h1>Devices</h1>
-<ul>
-  {% for device in devices %}<li>{{ device.name }} ({{ device.status_label }})</li>{% empty %}<li>No devices yet.</li>{% endfor %}
-</ul>
+<div class="page-head">
+  <div>
+    <h1>Devices</h1>
+    {% if devices %}
+      <p class="num">{{ devices|length }} device{{ devices|length|pluralize }}, {{ online_count }} online.</p>
+    {% else %}
+      <p>Register a device to get its API key, then send data over HTTP or MQTT.</p>
+    {% endif %}
+  </div>
+  <a class="button button--primary" href="{% url 'dashboard:device_create' %}">Register device</a>
+</div>
+
+{% if devices %}
+  <ul class="tags">
+    {% for device in devices %}
+      <li class="tag">
+        <div class="tag__head">
+          {% include "dashboard/_status.html" %}
+          {% if not device.is_active %}<strong>Deactivated</strong>{% endif %}
+          {% include "dashboard/_protocol.html" with protocol=device.last_protocol %}
+        </div>
+        <div class="tag__name">
+          <h2><a href="{% url 'dashboard:device_detail' device.pk %}">{{ device.name }}</a></h2>
+          {% if device.location %}<p>{{ device.location }}</p>{% endif %}
+          <div class="tag__id">
+            {% barcode device.pk %}
+            <code>{{ device.pk }}</code>
+          </div>
+        </div>
+        <div class="tag__readings">
+          {% if device.latest %}
+            <table>
+              <caption class="visually-hidden">Latest readings of {{ device.name }}</caption>
+              {% for reading in device.latest|slice:":4" %}
+                <tr>
+                  <th scope="row">{{ reading.metric }}</th>
+                  <td>{{ reading.value|reading }}{% if reading.unit %} {{ reading.unit }}{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </table>
+            {% if device.latest|length > 4 %}<p class="tag__empty">and {{ device.latest|length|add:"-4" }} more on the device page</p>{% endif %}
+          {% else %}
+            <p class="tag__empty">No data yet. Open the device to see how to send the first reading.</p>
+          {% endif %}
+        </div>
+        <div class="tag__foot">
+          {% if device.last_seen_at %}
+            <span title="{{ device.last_seen_at|date:'Y-m-d H:i:s' }} UTC">Last seen {{ device.last_seen_at|ago }}</span>
+          {% else %}
+            <span>Registered {{ device.created_at|date:"M j, Y" }}</span>
+          {% endif %}
+          <span class="num">{{ device.message_count }} message{{ device.message_count|pluralize }}</span>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">
+    <h2>Connect your first device</h2>
+    <ol>
+      <li>Select <strong>Register device</strong> and give it a name.</li>
+      <li>Copy the API key shown on the next page. It is shown only once.</li>
+      <li>Send a reading with the ready-made curl (HTTP) or mosquitto_pub (MQTT) command from that page, or from Postman.</li>
+    </ol>
+    <a class="button button--primary" href="{% url 'dashboard:device_create' %}">Register device</a>
+  </div>
+{% endif %}
 {% endblock %}

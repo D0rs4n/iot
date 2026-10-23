@@ -3,19 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}IoT platform{% endblock %}</title>
+  <title>{% block title %}IoT platform{% endblock %} | IoT platform</title>
+  <link rel="preload" href="{% static 'fonts/Archivo-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  {% block head %}{% endblock %}
 </head>
 <body>
-  <header>
-    <a href="{% url 'dashboard:home' %}">IoT platform</a>
-    {% if user.is_authenticated %}
-      <span>{{ user.username }}</span>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
-    {% endif %}
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'dashboard:home' %}">
+        {# A small integrated-circuit package: the platform's mark. #}
+        <svg viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <path d="M10 0v4M16 0v4M22 0v4M10 20v4M16 20v4M22 20v4" stroke="var(--ink)" stroke-width="3"/>
+          <rect x="4.5" y="4.5" width="23" height="15" fill="var(--wire-yellow)" stroke="var(--ink)" stroke-width="3"/>
+          <circle cx="9.5" cy="9.5" r="2" fill="var(--ink)"/>
+        </svg>
+        IoT platform
+      </a>
+      <nav class="site-nav" aria-label="Account">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard:home' %}">Devices</a>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+          <span>Signed in as <strong>{{ user.username }}</strong></span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="link-button" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a href="{% url 'signup' %}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
   </header>
-  {% if messages %}
-    <ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
-  {% endif %}
-  <main>{% block content %}{% endblock %}</main>
+
+  <main id="main">
+    {% if messages %}
+      <ul class="notices" role="status">
+        {% for message in messages %}
+          <li class="notice notice--{{ message.level_tag }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>Devices send data over HTTP or MQTT. The REST API and MQTT interface are documented in the <a href="https://github.com/D0rs4n/iot#readme">README</a>.</p>
+    </div>
+  </footer>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

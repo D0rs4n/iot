@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static dashboard_tags %}
+{% block title %}{{ device.name }}{% endblock %}
+{% block content %}
+<div data-device-page
+     data-latest-url="{% url 'api-readings-latest' device.pk %}"
+     data-chart-url="{% url 'dashboard:chart_data' device.pk %}">
+
+  <a class="back-link" href="{% url 'dashboard:home' %}">All devices</a>
+  <div class="page-head">
+    <div>
+      <h1>{{ device.name }}</h1>
+      {% if device.location %}<p>{{ device.location }}</p>{% endif %}
+    </div>
+    <p>{% include "dashboard/_status.html" %}{% if not device.is_active %} <strong>(deactivated)</strong>{% endif %}</p>
+  </div>
+
+  <div class="button-row">
+    <a class="button" href="{% url 'dashboard:device_edit' device.pk %}">Edit</a>
+    <a class="button" href="{% url 'dashboard:device_rotate_key' device.pk %}">Rotate key</a>
+    <form method="post" action="{% url 'dashboard:device_toggle' device.pk %}">
+      {% csrf_token %}
+      <button class="button" type="submit">{% if device.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+    </form>
+    <a class="button button--danger push-right" href="{% url 'dashboard:device_delete' device.pk %}">Delete</a>
+  </div>
+
+  {% if not device.is_active %}
+    <div class="notice notice--warning section">
+      <p>This device is deactivated: new messages are rejected with "device_inactive". Select Activate to accept data again.</p>
+    </div>
+  {% endif %}
+
+  {% if not latest %}
+    <section class="section empty" aria-labelledby="first-reading-title" data-first-reading>
+      <h2 id="first-reading-title">Send the first reading</h2>
+      <p>No data has arrived from this device yet. Run one of these commands with the device's API key (it was shown when you registered the device; if you did not keep it, <a href="{% url 'dashboard:device_rotate_key' device.pk %}">rotate the key</a>). This page updates by itself when data arrives.</p>
+      {% include "dashboard/_examples.html" %}
+    </section>
+  {% endif %}
+
+  <section class="section" aria-labelledby="latest-title" {% if not latest %}hidden{% endif %} data-latest-section>
+    <h2 id="latest-title">Latest readings</h2>
+    <div class="table-wrap">
+      <table class="datasheet">
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col" class="value">Value</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Measured (UTC)</th>
+          </tr>
+        </thead>
+        <tbody data-latest-body>
+          {% for reading in latest %}
+            <tr data-metric="{{ reading.metric }}" data-timestamp="{{ reading.timestamp|date:'c' }}">
+              <th scope="row">{{ reading.metric }}</th>
+              <td class="value">{{ reading.value|reading }}</td>
+              <td>{{ reading.unit }}</td>
+              <td class="num nowrap">{{ reading.timestamp|date:"Y-m-d H:i:s" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="chart-title">
+    <h2 id="chart-title">Live chart</h2>
+    <div class="recorder">
+      <div class="recorder__controls">
+        <div>
+          <label for="chart-metric">Metric</label>
+          <select id="chart-metric" data-chart-metric {% if not metrics %}disabled{% endif %}>
+            {% for metric in metrics %}<option value="{{ metric }}">{{ metric }}</option>{% empty %}<option value="">No metrics yet</option>{% endfor %}
+          </select>
+        </div>
+        <div class="segmented" role="group" aria-label="Time range">
+          {% for value, label in chart_ranges %}
+            <button type="button" data-chart-range="{{ value }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ label }}</button>
+          {% endfor %}
+        </div>
+        <p class="recorder__readout" aria-live="polite" data-chart-readout></p>
+      </div>
+      <div class="recorder__paper">
+        <div class="recorder__canvas">
+          <canvas data-chart-canvas role="img" aria-label="Line chart of the selected metric over time"></canvas>
+          <div class="recorder__empty" data-chart-empty hidden>
+            <p data-chart-empty-text>No readings of this metric in the selected time range.</p>
+          </div>
+        </div>
+      </div>
+      <p class="recorder__status" data-live-status>Live: checks for new readings every 5 seconds. Times are UTC.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="messages-title">
+    <h2 id="messages-title">Recent messages</h2>
+    {% if recent_messages %}
+      <div class="table-wrap">
+        <table class="datasheet">
+          <caption class="small">The newest {{ recent_messages|length }} of <span class="num">{{ message_count }}</span> messages, exactly as received (refresh the page to update)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Received (UTC)</th>
+              <th scope="col">Protocol</th>
+              <th scope="col">Device time (UTC)</th>
+              <th scope="col">Readings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for message in recent_messages %}
+              <tr>
+                <td class="num nowrap">{{ message.received_at|date:"Y-m-d H:i:s" }}</td>
+                <td>{% include "dashboard/_protocol.html" with protocol=message.protocol %}</td>
+                <td class="num nowrap">{% if message.device_timestamp %}{{ message.device_timestamp|date:"Y-m-d H:i:s" }}{% else %}Not sent{% endif %}</td>
+                <td class="lines">{% for r in message.readings.all %}<span>{{ r.metric }} {{ r.value|reading }}{% if r.unit %} {{ r.unit }}{% endif %}</span>{% endfor %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No messages yet. Accepted HTTP and MQTT messages appear here, newest first.</p>
+    {% endif %}
+  </section>
+
+  <section class="section" aria-labelledby="details-title">
+    <h2 id="details-title">Device details</h2>
+    <dl class="details">
+      <dt>Device ID</dt><dd><code>{{ device.pk }}</code></dd>
+      <dt>API key</dt><dd><code>{{ device.api_key_prefix }}…</code> (only the start is stored in clear text)</dd>
+      <dt>Accepts data</dt><dd>{% if device.is_active %}Yes{% else %}No, deactivated{% endif %}</dd>
+      <dt>Last seen</dt><dd class="num">{% if device.last_seen_at %}{{ device.last_seen_at|date:"Y-m-d H:i:s" }} UTC {% include "dashboard/_protocol.html" with protocol=device.last_protocol %}{% else %}Never{% endif %}</dd>
+      <dt>Registered</dt><dd class="num">{{ device.created_at|date:"Y-m-d H:i:s" }} UTC</dd>
+      <dt>Location</dt><dd>{{ device.location|default:"Not set" }}</dd>
+      <dt>Description</dt><dd>{{ device.description|default:"Not set"|linebreaksbr }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
+<script src="{% static 'js/device.js' %}" defer></script>
+{% endblock %}
