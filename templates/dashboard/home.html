@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Devices{% endblock %}
+{% block content %}
+<h1>Devices</h1>
+<ul>
+  {% for device in devices %}<li>{{ device.name }} ({{ device.status_label }})</li>{% empty %}<li>No devices yet.</li>{% endfor %}
+</ul>
+{% endblock %}

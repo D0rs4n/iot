@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+
+# Local settings and secrets
+.env
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
