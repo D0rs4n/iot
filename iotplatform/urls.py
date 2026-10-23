@@ -8,6 +8,8 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("admin/", admin.site.urls),
     path("api/v1/", include("accounts.api_urls")),
+    path("api/v1/", include("devices.api_urls")),
+    path("api/v1/", include("telemetry.api_urls")),
     path("healthz/", views.health, name="health"),
 ]
 
