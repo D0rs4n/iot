@@ -74,7 +74,11 @@ class Command(BaseCommand):
         client.connect_async(settings.MQTT_HOST, settings.MQTT_PORT, keepalive=60)
         client.loop_start()  # network thread: connects, retries and reconnects
 
-        stop.wait()
+        # Python runs signal handlers only in the main thread, and the OS may
+        # deliver the signal to paho's thread instead. Waking up every second
+        # lets the main thread notice it; a wait without timeout could hang.
+        while not stop.wait(timeout=1):
+            pass
         logger.info("Stopping: disconnecting from the broker")
         client.disconnect()
         client.loop_stop()  # waits for the message being handled, if any
