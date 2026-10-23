@@ -1,0 +1,119 @@
+# The whole platform: docker compose up --build
+#
+#   web            http://localhost:8000   Django + gunicorn (dashboard, REST API, HTTP ingestion)
+#   mosquitto      mqtt://localhost:1883   MQTT broker
+#   mqtt-listener  (no port)               subscribes to the broker and stores telemetry
+#   db             (no port)               PostgreSQL
+#
+# Third-party images are pinned by tag plus multi-platform index digest.
+# Settings come from .env.example (safe defaults, so a fresh clone works) and
+# then from .env, if you created one, which overrides them.
+
+name: iot-platform
+
+x-env-files: &env-files
+  env_file:
+    - path: .env.example
+    - path: .env
+      required: false
+
+# Settings that differ from local development (they override the env files).
+x-app-environment: &app-environment
+  DJANGO_DEBUG: "0"
+  POSTGRES_HOST: db # only set here, so local runs without Docker use SQLite
+  MQTT_HOST: mosquitto
+
+services:
+  db:
+    image: postgres:18.6-alpine@sha256:898c60cb390d1085bc97bdd6a1ae968757421df394b071848b52b1c09c89d6a5
+    <<: *env-files
+    volumes:
+      # PostgreSQL 18+ images keep their data in a versioned folder below
+      # /var/lib/postgresql, so the volume is mounted there (not .../data).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2.1.2-alpine@sha256:af2da74b42274e53e90f907800887ca9ac7930ad9979003d757ebd79af043ded
+    <<: *env-files
+    # Our entrypoint writes the password and ACL files from the env vars,
+    # then hands over to the image's own entrypoint.
+    entrypoint: ["/bin/sh", "/mosquitto/config/docker-entrypoint.sh"]
+    command: ["/usr/sbin/mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto:/mosquitto/config:ro
+      - mosquitto-data:/mosquitto/data # persistence: sessions and queued messages
+    healthcheck:
+      # Log in as the platform account and read one broker status message.
+      test:
+        - CMD-SHELL
+        - >-
+          mosquitto_sub -h 127.0.0.1 -u "$$MQTT_PLATFORM_USERNAME" -P "$$MQTT_PLATFORM_PASSWORD"
+          -t '$$SYS/broker/uptime' -C 1 -W 3 > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    build: .
+    image: iot-platform-app:local
+    <<: *env-files
+    environment: *app-environment
+    # Apply database migrations, then serve with gunicorn (DEBUG off).
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput &&
+        exec gunicorn iotplatform.wsgi --bind 0.0.0.0:8000 --workers 3 --access-logfile -
+        --no-control-socket
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  mqtt-listener:
+    build: .
+    image: iot-platform-app:local # the same image as web
+    <<: *env-files
+    environment: *app-environment
+    command: ["python", "manage.py", "run_mqtt_listener", "--health-file", "/tmp/mqtt-subscribed"]
+    depends_on:
+      db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+      web:
+        condition: service_healthy # web has applied the migrations
+    healthcheck:
+      # The listener creates this file once its subscription is confirmed.
+      test: ["CMD", "test", "-f", "/tmp/mqtt-subscribed"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  mosquitto-data:

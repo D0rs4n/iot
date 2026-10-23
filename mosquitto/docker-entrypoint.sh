@@ -12,6 +12,9 @@ set -eu
 : "${MQTT_DEVICE_USERNAME:?MQTT_DEVICE_USERNAME must be set}"
 : "${MQTT_DEVICE_PASSWORD:?MQTT_DEVICE_PASSWORD must be set}"
 
+# New files are private to their owner (Mosquitto warns about readable ones).
+umask 077
+
 auth_dir=/mosquitto/auth
 mkdir -p "$auth_dir"
 rm -f "$auth_dir/passwords" "$auth_dir/acl"

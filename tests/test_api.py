@@ -407,3 +407,46 @@ def test_unknown_api_url_is_json_404(api_client, db):
 
 def test_health(client, db):
     assert client.get("/healthz/").json() == {"status": "ok"}
+
+
+# --- CSV export -------------------------------------------------------------
+
+
+def read_csv(response):
+    import csv
+    import io
+
+    content = b"".join(response.streaming_content).decode()
+    return list(csv.reader(io.StringIO(content)))
+
+
+def test_csv_export(alice_api, device, api_key):
+    store_readings(device, api_key, [20, 21])
+    response = alice_api.get(f"{API}/devices/{device.pk}/readings/export/")
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/csv")
+    assert 'filename="greenhouse-sensor-readings.csv"' in response["Content-Disposition"]
+    rows = read_csv(response)
+    assert rows[0] == ["timestamp", "metric", "value", "unit", "protocol", "message_id"]
+    assert [row[2] for row in rows[1:]] == ["20.0", "21.0"]  # oldest first
+    assert rows[1][1:5] == ["temperature", "20.0", "°C", "http"]
+
+
+def test_csv_export_filters_by_metric(alice_api, device, api_key):
+    store_readings(device, api_key, [20], metric="temperature")
+    store_readings(device, api_key, [40], metric="humidity")
+    response = alice_api.get(f"{API}/devices/{device.pk}/readings/export/?metric=humidity")
+    assert [row[1] for row in read_csv(response)[1:]] == ["humidity"]
+
+
+def test_csv_export_neutralises_formulas(api_client, alice_api, device, api_key):
+    payload = {"readings": {"t": 1}, "units": {"t": "=HYPERLINK(1)"}}
+    assert send(api_client, device.pk, api_key, payload).status_code == 201
+    rows = read_csv(alice_api.get(f"{API}/devices/{device.pk}/readings/export/"))
+    assert rows[1][3] == "'=HYPERLINK(1)"
+
+
+def test_csv_export_requires_auth_and_ownership(api_client, bob_api, device):
+    url = f"{API}/devices/{device.pk}/readings/export/"
+    assert_error(api_client.get(url), 401, "not_authenticated")
+    assert_error(bob_api.get(url), 404, "not_found")

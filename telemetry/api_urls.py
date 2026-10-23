@@ -25,4 +25,9 @@ urlpatterns = [
         name="api-readings-stats",
     ),
     path("devices/<uuid:device_id>/messages/", api.MessageListView.as_view(), name="api-messages"),
+    path(
+        "devices/<uuid:device_id>/readings/export/",
+        api.ReadingExportView.as_view(),
+        name="api-readings-export",
+    ),
 ]

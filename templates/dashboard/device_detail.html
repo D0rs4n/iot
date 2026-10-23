@@ -22,6 +22,7 @@
       {% csrf_token %}
       <button class="button" type="submit">{% if device.is_active %}Deactivate{% else %}Activate{% endif %}</button>
     </form>
+    {% if latest %}<a class="button" href="{% url 'api-readings-export' device.pk %}" download>Download CSV</a>{% endif %}
     <a class="button button--danger push-right" href="{% url 'dashboard:device_delete' device.pk %}">Delete</a>
   </div>
 

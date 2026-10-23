@@ -6,8 +6,12 @@
   your own devices (Basic or session auth, from the project defaults).
 """
 
+import csv
+
 from django.core.exceptions import RequestDataTooBig
 from django.db.models import Count
+from django.http import StreamingHttpResponse
+from django.utils.text import slugify
 from rest_framework import generics, serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import LimitOffsetPagination
@@ -170,3 +174,56 @@ class MessageListView(generics.ListAPIView):
         return device.messages.annotate(readings_count=Count("readings")).order_by(
             "-received_at", "-id"
         )
+
+
+# --- CSV export -------------------------------------------------------------
+
+
+class _Echo:
+    """A file-like object for csv.writer that returns each line instead of storing it."""
+
+    def write(self, value):
+        return value
+
+
+def spreadsheet_safe(text):
+    """Stop spreadsheet apps from treating text such as "=HYPERLINK(...)" as a formula."""
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+class ReadingExportView(APIView):
+    """GET .../readings/export/?metric=&from=&to=: readings as a CSV download.
+
+    Rows are streamed oldest first, so large exports never sit in memory.
+    """
+
+    def get(self, request, device_id):
+        device = get_own_device(request.user, device_id)
+        metric, start, end = reading_filters(request.query_params)
+        readings = (
+            queries.readings_for(device, metric, start, end)
+            .order_by("timestamp", "id")
+            .select_related("message")
+        )
+        writer = csv.writer(_Echo())
+
+        def rows():
+            yield writer.writerow(
+                ["timestamp", "metric", "value", "unit", "protocol", "message_id"]
+            )
+            for reading in readings.iterator(chunk_size=2000):
+                yield writer.writerow(
+                    [
+                        reading.timestamp.isoformat().replace("+00:00", "Z"),
+                        spreadsheet_safe(reading.metric),
+                        reading.value,
+                        spreadsheet_safe(reading.unit),
+                        reading.message.protocol,
+                        reading.message_id,
+                    ]
+                )
+
+        filename = f"{slugify(device.name) or 'device'}-readings.csv"
+        response = StreamingHttpResponse(rows(), content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response

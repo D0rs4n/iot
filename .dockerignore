@@ -1,0 +1,13 @@
+# Not needed inside the image (and .env must never be baked into it).
+.git
+.venv
+.env
+db.sqlite3
+staticfiles
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+docs
+tests
+file.txt
