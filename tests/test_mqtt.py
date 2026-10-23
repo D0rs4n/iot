@@ -141,6 +141,10 @@ def make_listener(tmp_path):
     return listener
 
 
+# The listener closes stale database connections around each message. Inside
+# the usual per-test transaction that would close the test's own connection on
+# PostgreSQL, so these tests use real transactions, as in production.
+@pytest.mark.django_db(transaction=True)
 def test_listener_on_message_stores_data(tmp_path, device, api_key):
     listener = make_listener(tmp_path)
     message = SimpleNamespace(topic=topic_for(device.pk), payload=payload(api_key))
@@ -148,7 +152,8 @@ def test_listener_on_message_stores_data(tmp_path, device, api_key):
     assert TelemetryMessage.objects.count() == 1
 
 
-def test_listener_survives_unexpected_errors(db, tmp_path, monkeypatch, caplog):
+@pytest.mark.django_db(transaction=True)
+def test_listener_survives_unexpected_errors(tmp_path, monkeypatch, caplog):
     def broken(topic, payload):
         raise RuntimeError("database is down")
 

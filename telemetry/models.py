@@ -7,8 +7,9 @@ from devices.models import Device, Protocol
 class TelemetryMessage(models.Model):
     """One accepted message, stored as received (the raw log).
 
-    The payload is kept exactly as the device sent it, minus the API key that
-    MQTT messages carry, so readings can always be traced back to their source.
+    The payload is the device's JSON as received, minus the API key that MQTT
+    messages carry, so readings can always be traced back to their source.
+    (PostgreSQL's jsonb type may store the object keys in a different order.)
     """
 
     device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name="messages")
