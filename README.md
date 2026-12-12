@@ -186,5 +186,3 @@ uv run --env-file .env.example python scripts/smoke_test.py   # end-to-end, with
 | Device without data | Phone width |
 |---|---|
 | ![Device without data](docs/screenshots/device-empty.png) | ![Dashboard on a phone](docs/screenshots/dashboard-mobile.png) |
-
-**Source code:** <https://github.com/D0rs4n/iot>
